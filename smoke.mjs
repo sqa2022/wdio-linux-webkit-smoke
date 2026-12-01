@@ -41,5 +41,16 @@ try {
     assert.equal(await result.getText(), 'clicked')
     console.log('PASS: navigation, title, DOM lookup, click, and changed page text')
 } finally {
-    await browser.deleteSession()
+    try {
+        await browser.deleteSession()
+        console.log('PASS: the driver deleted the session')
+    } catch (error) {
+        // Some versions of Epiphany exit when the driver closes its last window.
+        if (target !== 'epiphany' || error.name !== 'no such window') throw error
+        const status = await (await fetch('http://127.0.0.1:4444/status')).json()
+        const oldSession = await (await fetch(`http://127.0.0.1:4444/session/${browser.sessionId}/title`)).json()
+        console.log('DELETE returned no such window; checking session termination:', status, oldSession)
+        assert.equal(status.value.ready, true)
+        assert.equal(oldSession.value.error, 'invalid session id')
+    }
 }

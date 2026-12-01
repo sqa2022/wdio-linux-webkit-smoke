@@ -22,6 +22,9 @@ case "$1" in
     driver=WPEWebDriver
     dpkg -L cog | grep -Ei 'platform|\.so' || true
     if dpkg -L cog | grep 'headless.*\.so' >/dev/null; then
+      export COG_MODULEDIR
+      COG_MODULEDIR=$(dirname "$(dpkg -L cog | grep -F 'libcogplatform-headless.so')")
+      printf 'Cog module directory: %s\n' "$COG_MODULEDIR"
       export COG_TEST_PLATFORM=headless
     else
       export WAYLAND_DISPLAY=wdio-wayland
