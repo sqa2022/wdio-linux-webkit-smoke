@@ -32,6 +32,10 @@ try {
     console.log('WebDriver capabilities', JSON.stringify(browser.capabilities))
     console.log(`Browser executable: ${executable}. Process IDs: ${matches.join(', ')}`)
 
+    await browser.url('data:text/html,<title>Linux WebKit</title>')
+    assert.equal(await browser.getTitle(), 'Linux WebKit')
+    console.log('PASS: the documentation example returned Linux WebKit')
+
     const html = '<title>Linux WebKit test</title><button id="action" onclick="document.querySelector(\'output\').textContent = \'clicked\'">Run</button><output>ready</output>'
     await browser.url(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
     assert.equal(await browser.getTitle(), 'Linux WebKit test')

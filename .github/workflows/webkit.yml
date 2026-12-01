@@ -33,7 +33,14 @@ jobs:
         run: |
           sudo apt-get update -o Acquire::Retries=3 -qq
           case "$BROWSER" in
-            epiphany) packages=(epiphany-browser webkit2gtk-driver xvfb xauth at-spi2-core) ;;
+            epiphany)
+              if apt-cache show webkitgtk-webdriver 2>/dev/null | grep '^Version:' >/dev/null; then
+                driver_package=webkitgtk-webdriver
+              else
+                driver_package=webkit2gtk-driver
+              fi
+              packages=(epiphany-browser "$driver_package" xvfb xauth at-spi2-core)
+              ;;
             cog) packages=(cog wpewebkit-driver libwpebackend-fdo-1.0-dev weston) ;;
           esac
           sudo apt-get install --no-install-recommends -y "${packages[@]}" dbus-x11
