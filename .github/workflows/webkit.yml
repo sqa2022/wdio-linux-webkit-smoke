@@ -1,0 +1,44 @@
+name: Linux WebKit browsers
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [epiphany, cog]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install browser and driver
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -qq
+          case "$BROWSER" in
+            epiphany) packages=(epiphany-browser webkit2gtk-driver xvfb xauth) ;;
+            cog) packages=(cog wpewebkit-driver weston) ;;
+          esac
+          sudo apt-get install --no-install-recommends -y "${packages[@]}" dbus-x11
+          dpkg-query -W "${packages[@]}"
+          npm install --ignore-scripts --no-audit --no-fund
+      - name: Test the packaged browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          if [[ "$BROWSER" == epiphany ]]; then
+            xvfb-run -a dbus-run-session -- bash check-browser.sh "$BROWSER"
+          else
+            dbus-run-session -- bash check-browser.sh "$BROWSER"
+          fi
