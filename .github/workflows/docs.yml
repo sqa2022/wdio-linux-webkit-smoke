@@ -1,0 +1,30 @@
+name: WebdriverIO documentation check
+on:
+  push:
+    paths:
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: sqa2022/webdriverio
+          ref: 91196b7975905c829c13e4954ec68aeec95ff0b2
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - run: pnpm install --frozen-lockfile
+      - name: Check the documentation index
+        run: pnpm run docs:list
+      - name: Generate the English documentation
+        run: pnpm run docs:generate:en
