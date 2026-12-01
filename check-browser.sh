@@ -15,6 +15,8 @@ case "$1" in
   epiphany)
     driver=WebKitWebDriver
     export GDK_BACKEND=x11
+    export GSK_RENDERER=cairo
+    export WEBKIT_DISABLE_DMABUF_RENDERER=1
     export EPIPHANY_BINARY
     EPIPHANY_BINARY=$(command -v epiphany || command -v epiphany-browser)
     ;;

@@ -15,7 +15,9 @@ jobs:
       matrix:
         include:
           - browser: epiphany
-            os: ubuntu-24.04
+            os: ubuntu-22.04
+          - browser: epiphany
+            os: ubuntu-26.04
           - browser: cog
             os: ubuntu-22.04
     steps:
@@ -31,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update -o Acquire::Retries=3 -qq
           case "$BROWSER" in
-            epiphany) packages=(epiphany-browser webkit2gtk-driver xvfb xauth) ;;
+            epiphany) packages=(epiphany-browser webkit2gtk-driver xvfb xauth at-spi2-core) ;;
             cog) packages=(cog wpewebkit-driver libwpebackend-fdo-1.0-dev weston) ;;
           esac
           sudo apt-get install --no-install-recommends -y "${packages[@]}" dbus-x11

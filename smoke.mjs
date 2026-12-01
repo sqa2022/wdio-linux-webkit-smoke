@@ -12,7 +12,7 @@ const browser = await remote({
     hostname: '127.0.0.1',
     port: 4444,
     path: '/',
-    logLevel: 'warn',
+    logLevel: 'info',
     connectionRetryCount: 0,
     connectionRetryTimeout: 30000,
     capabilities: {
@@ -40,6 +40,9 @@ try {
     await (await browser.$('#action')).click()
     assert.equal(await result.getText(), 'clicked')
     console.log('PASS: navigation, title, DOM lookup, click, and changed page text')
+} catch (error) {
+    console.error('Browser interaction failed:', error)
+    throw error
 } finally {
     try {
         await browser.deleteSession()
